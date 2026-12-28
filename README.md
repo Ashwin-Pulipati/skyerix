@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="https://github.com/Ashwin-Pulipati/skyrix">
+  <a href="https://github.com/Ashwin-Pulipati/skyerix">
     <img src="public/logo.png" alt="Logo" width="80" height="80">
   </a>
 
@@ -14,7 +14,7 @@
 
 ## 📝 About The Project
 
-Skyrix is a beautifully designed weather application built with a modern tech stack. It allows users to get instantaneous, detailed weather updates for any city, track hourly and 5-day forecasts, and visualize their favorite locations on an interactive world map. With a clean, responsive UI and powerful data-fetching capabilities, Skyrix makes it easy to stay informed about the weather.
+Skyerix is a beautifully designed weather application built with a modern tech stack. It allows users to get instantaneous, detailed weather updates for any city, track hourly and 5-day forecasts, and visualize their favorite locations on an interactive world map. With a clean, responsive UI and powerful data-fetching capabilities, Skyerix makes it easy to stay informed about the weather.
 
 
 
@@ -40,7 +40,8 @@ This project is built with a modern tech stack that ensures a fast, responsive, 
 - **City Search:** Quickly find weather information for any location.
 - **Geolocation:** Automatically fetch weather for your current location.
 - **Hourly & 5-Day Forecasts:** Plan ahead with detailed hourly and daily weather predictions.
-- **Interactive World Map:** Pin and view your favorite cities on a beautiful world map.
+- **Best Time to Go:** Pick an activity (running, cycling, picnic, or laundry) to see the best 3-hour windows in the next 5 days, with the reasons, and how your favorite cities rank.
+- **Interactive World Map:** View your favorite cities on a world map, colored by how well they suit the chosen activity.
 - **Weather Details:** Access in-depth information like humidity, wind speed, visibility, and more.
 - **Light & Dark Mode:** A comfortable viewing experience in any lighting condition.
 - **Responsive Design:** A seamless experience on both desktop and mobile devices.
@@ -60,11 +61,11 @@ Skyerix is built on a high-performance Next.js architecture designed for real-ti
 
 ### 2. State & Logic Layer (The "Engine")
 - **Server State Management:** Powered by TanStack Query (React Query). This handles all asynchronous data lifecycle tasks, including background refetching, intelligent caching (stale-while-revalidate), and loading state management.
-- **Custom Hooks Architecture:** Logic is encapsulated within domain-specific hooks (useWeather, useFavorites, useGeolocation). This creates a clean, declarative API for the UI components to consume.
-- **Client-Side Persistence:** A custom useLocalStorage hook manages long-term persistence for user "Favorites" and "Search History," decoupled from the volatile weather data.
+- **Custom Hooks Architecture:** Logic is encapsulated within domain-specific hooks (useWeatherData, useFavorites, useGeolocation). This creates a clean, declarative API for the UI components to consume.
+- **Client-Side Persistence:** A shared PersistentCollection class keeps "Favorites" and "Search History" in localStorage and in sync across components and tabs, decoupled from the volatile weather data.
 
 ### 3. Data Access Layer (Abstraction)
-- **WeatherAPI Class:** All external interactions are abstracted into a singleton WeatherAPI class. This encapsulates the fetch logic, error handling, and URL construction, making the codebase resilient to future API changes.
+- **Server-Side API Access:** The browser calls the app's own route handlers through a WeatherService class. The handlers validate input and call OpenWeather through a server-only OpenWeatherClient class, so the API key never reaches the browser.
 - **Type-Safe Interfaces:** Comprehensive TypeScript interfaces define the shape of the weather and forecast data, providing end-to-end type safety from the API response to the visual components.
 
 ## ▶️ Getting Started
@@ -83,8 +84,8 @@ Make sure you have Node.js and npm installed on your machine.
 
 1.  **Clone the repository:**
     ```sh
-    git clone https://github.com/Ashwin-Pulipati/skyrix.git
-    cd skyrix
+    git clone https://github.com/Ashwin-Pulipati/skyerix.git
+    cd skyerix
     ```
 2.  **Install NPM packages:**
     ```sh
@@ -94,7 +95,7 @@ Make sure you have Node.js and npm installed on your machine.
     Create a `.env.local` file in the root of your project and add your OpenWeather API key.
     ```env
     # OpenWeather API Key
-    NEXT_PUBLIC_OPENWEATHER_API_KEY=YOUR_API_KEY
+    OPENWEATHER_API_KEY=YOUR_API_KEY
     ```
 4.  **Run the development server:**
     ```sh
@@ -104,7 +105,7 @@ Make sure you have Node.js and npm installed on your machine.
 
 ## 🚀 Usage
 
-Skyrix is designed for simplicity and ease of use. Upon visiting the site, you can allow location access to get your local weather or use the search bar to find any city. The dashboard will display the current weather, hourly and daily forecasts, and other detailed metrics. You can add cities to your favorites to see them pinned on the world map for quick access.
+Skyerix is designed for simplicity and ease of use. Upon visiting the site, you can allow location access to get your local weather or use the search bar to find any city. The dashboard will display the current weather, hourly and daily forecasts, and other detailed metrics. You can add cities to your favorites to see them pinned on the world map for quick access.
 
 ## 🏆 Contributors
 
@@ -136,8 +137,8 @@ Don't forget to give the project a star! Thanks again!
 5.  Open a Pull Request
 
 You can also report a bug or request a feature by opening an issue:
-- [Report Bug](https://github.com/Ashwin-Pulipati/skyrix/issues)
-- [Request Feature](https://github.com/Ashwin-Pulipati/skyrix/issues)
+- [Report Bug](https://github.com/Ashwin-Pulipati/skyerix/issues)
+- [Request Feature](https://github.com/Ashwin-Pulipati/skyerix/issues)
 
 
 ## 📄 License
@@ -148,4 +149,4 @@ Distributed under the MIT License. See the [LICENSE](LICENSE) file for more info
 
 Ashwin Pulipati - [LinkedIn](https://www.linkedin.com/in/ashwinpulipati/) - ashwinpulipati@gmail.com
 
-Project Link: [https://github.com/Ashwin-Pulipati/skyrix](https://github.com/Ashwin-Pulipati/skyrix)
+Project Link: [https://github.com/Ashwin-Pulipati/skyerix](https://github.com/Ashwin-Pulipati/skyerix)
