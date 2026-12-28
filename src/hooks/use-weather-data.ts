@@ -1,54 +1,35 @@
 "use client";
+
+import { useGeolocation } from "@/hooks/use-geolocation";
 import {
   useForecastQuery,
-  useReverseGeoCodeQuery,
+  useReverseGeocodeQuery,
   useWeatherQuery,
 } from "@/hooks/use-weather";
-import useGeolocation from "./use-geolocation";
+import type { Coordinates } from "@/types/weather";
 
-export const useWeatherData = (location?: { lat: number; lon: number }) => {
-  const {
-    coordinates: geoCoordinates,
-    error: locationError,
-    getLocation,
-    isLoading: locationLoading,
-  } = useGeolocation();
+export function useWeatherData(location: Coordinates | null) {
+  const geolocation = useGeolocation(!location);
+  const coordinates = location ?? geolocation.data ?? null;
 
-  const coordinates = location || geoCoordinates;
+  const weather = useWeatherQuery(coordinates);
+  const forecast = useForecastQuery(coordinates);
+  const reverseGeocode = useReverseGeocodeQuery(coordinates);
 
-  const weatherQuery = useWeatherQuery(coordinates);
-  const forecastQuery = useForecastQuery(coordinates);
-  const locationQuery = useReverseGeoCodeQuery(coordinates);
-
-  const handleRefresh = () => {
-    if (!location && !coordinates) {
-      getLocation();
-    }
-    if (coordinates) {
-      weatherQuery.refetch();
-      forecastQuery.refetch();
-      locationQuery.refetch();
-    }
+  const refresh = async (): Promise<boolean> => {
+    const results = await Promise.all([weather.refetch(), forecast.refetch()]);
+    return results.every((result) => result.isSuccess);
   };
-
-  const isLoading =
-    (location ? false : locationLoading) ||
-    weatherQuery.isFetching ||
-    forecastQuery.isFetching;
-  const error = location
-    ? weatherQuery.error || forecastQuery.error
-    : locationError
-    ? new Error(locationError)
-    : weatherQuery.error || forecastQuery.error;
 
   return {
-    weatherData: weatherQuery.data,
-    forecastData: forecastQuery.data,
-    locationData: locationQuery.data?.[0],
-    isLoading,
-    error,
-    handleRefresh,
-    getLocation,
-    coordinates,
+    weatherData: weather.data,
+    forecastData: forecast.data,
+    locationData: reverseGeocode.data?.[0],
+    locationError: coordinates ? null : geolocation.error,
+    weatherError: weather.error ?? forecast.error,
+    isLocating: geolocation.isFetching,
+    isFetching: weather.isFetching || forecast.isFetching,
+    locate: geolocation.refetch,
+    refresh,
   };
-};
+}
