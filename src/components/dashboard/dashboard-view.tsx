@@ -1,113 +1,80 @@
-"use client";
-
-import { ForecastData, GeocodingResponse, WeatherData } from "@/app/api/types";
-import { CurrentWeather } from "@/components/current-weather";
-import HourlyTemperature from "@/components/hourly-weather";
-import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { MapPin, RefreshCw } from "lucide-react";
-import { FavoriteButton } from "../favorites/favorite-button";
-import { FiveDayWeatherForecast } from "../five-day-weather-forecast";
-import WeatherDetails from "../weather-details";
-import WorldFavoritesMap from "../world-favorites-map";
+import { CurrentWeather } from "@/components/current-weather";
+import { FavoriteButton } from "@/components/favorites/favorite-button";
+import { FiveDayWeatherForecast } from "@/components/five-day-weather-forecast";
+import { HourlyWeather } from "@/components/hourly-weather";
+import { IconAction } from "@/components/icon-action";
+import { Reveal } from "@/components/motion/reveal";
+import { ActivitySection } from "@/components/planner/activity-section";
+import { WeatherDetails } from "@/components/weather-details";
+import { ForecastSummary } from "@/lib/forecast-summary";
+import { cn } from "@/lib/utils";
+import type { ForecastData, Place, WeatherData } from "@/types/weather";
 
-interface WeatherViewProps {
-  weatherData: WeatherData;
-  forecastData: ForecastData;
-  locationData?: GeocodingResponse;
-  isRefreshing: boolean;
-  onRefresh: () => void;
-  onCurrentLocation: () => void;
+interface DashboardViewProps {
+  readonly weatherData: WeatherData;
+  readonly forecastData: ForecastData;
+  readonly place: Place;
+  readonly isRefreshing: boolean;
+  readonly onRefresh: () => void;
+  readonly onCurrentLocation: () => void;
 }
 
-const WeatherView = ({
+export function DashboardView({
   weatherData,
   forecastData,
-  locationData,
+  place,
   isRefreshing,
   onRefresh,
   onCurrentLocation,
-}: WeatherViewProps) => {
+}: DashboardViewProps) {
+  const summary = new ForecastSummary(forecastData, weatherData.dt);
+
   return (
-    <div className="mt-7 md:mt-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-xl font-bold tracking-tight">
-          {locationData?.name || "My Location"}
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="min-w-0 truncate font-display text-2xl font-bold tracking-tight">
+          {place.name}
         </h1>
 
-        <div className="flex items-center gap-4">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="inline-flex">
-                <FavoriteButton
-                  data={weatherData}
-                  aria-label="Toggle favorite"
-                />
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">Toggle favorite</TooltipContent>
-          </Tooltip>
-          
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="inline-flex">
-                <Button
-                  variant="outline"
-                  size="icon-lg"
-                  onClick={onCurrentLocation}
-                  aria-label="Use current location"
-                  className="rounded-full"
-                >
-                  <MapPin size={20} aria-hidden="true" />
-                </Button>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">Use current location</TooltipContent>
-          </Tooltip>
-         
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span
-                className="inline-flex"
-                tabIndex={isRefreshing ? 0 : undefined}
-                aria-disabled={isRefreshing || undefined}
-              >
-                <Button
-                  variant="outline"
-                  size="icon-lg"
-                  onClick={onRefresh}
-                  disabled={isRefreshing}
-                  aria-label={isRefreshing ? "Refreshing" : "Refresh weather"}
-                  className="rounded-full"
-                >
-                  <RefreshCw
-                    size={20}
-                    className={isRefreshing ? "animate-spin" : ""}
-                    aria-hidden="true"
-                  />
-                </Button>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              {isRefreshing ? "Refreshing…" : "Refresh"}
-            </TooltipContent>
-          </Tooltip>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+          <FavoriteButton coordinates={weatherData.coord} place={place} />
+          <IconAction label="Use current location" onClick={onCurrentLocation}>
+            <MapPin className="size-5" aria-hidden="true" />
+          </IconAction>
+          <IconAction
+            label={isRefreshing ? "Refreshing…" : "Refresh weather"}
+            aria-disabled={isRefreshing}
+            onClick={isRefreshing ? undefined : onRefresh}
+          >
+            <RefreshCw
+              className={cn("size-5", isRefreshing && "animate-spin")}
+              aria-hidden="true"
+            />
+          </IconAction>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-        <CurrentWeather data={weatherData} locationName={locationData} />
-        <HourlyTemperature data={forecastData} />
-        <WeatherDetails data={weatherData} />
-        <FiveDayWeatherForecast data={forecastData} />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Reveal className="min-w-0">
+          <CurrentWeather data={weatherData} place={place} />
+        </Reveal>
+        <Reveal index={1} className="min-w-0">
+          <HourlyWeather hours={summary.getHourly()} />
+        </Reveal>
+        <Reveal index={2} className="min-w-0">
+          <WeatherDetails data={weatherData} />
+        </Reveal>
+        <Reveal index={3} className="min-w-0">
+          <FiveDayWeatherForecast days={summary.getDaily()} />
+        </Reveal>
       </div>
-      <WorldFavoritesMap />
+
+      <ActivitySection
+        forecast={forecastData}
+        coordinates={weatherData.coord}
+        placeName={place.name}
+      />
     </div>
   );
-};
-
-export default WeatherView;
+}

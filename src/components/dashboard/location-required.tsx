@@ -1,23 +1,27 @@
+import { MapPin } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { MapPin } from "lucide-react";
 
 interface LocationRequiredProps {
-  onEnableLocation: () => void;
+  readonly message: string;
+  readonly onEnableLocation: () => void;
 }
 
-const LocationRequired = ({ onEnableLocation }: LocationRequiredProps) => (
-  <Alert variant="destructive" className="mt-7 md:mt-0">
-    <MapPin size={20} />
-    <AlertTitle>Location Required</AlertTitle>
-    <AlertDescription className="flex flex-col gap-4">
-      <p>Please enable location access to see your local weather.</p>
-      <Button variant="outline" onClick={onEnableLocation} className="w-fit">
-        <MapPin className="mr-2" size={20} />
-        Enable Location
-      </Button>
-    </AlertDescription>
-  </Alert>
-);
-
-export default LocationRequired;
+export function LocationRequired({
+  message,
+  onEnableLocation,
+}: LocationRequiredProps) {
+  return (
+    <Alert>
+      <MapPin aria-hidden="true" />
+      <AlertTitle>Choose a location</AlertTitle>
+      <AlertDescription className="gap-4">
+        <p>{message}</p>
+        <Button variant="outline" onClick={onEnableLocation}>
+          <MapPin aria-hidden="true" />
+          Use my location
+        </Button>
+      </AlertDescription>
+    </Alert>
+  );
+}
