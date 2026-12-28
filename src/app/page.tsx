@@ -1,7 +1,5 @@
-import WeatherDashboard from "./weather-dashboard/page";
+import { WeatherDashboard } from "@/components/dashboard/weather-dashboard";
 
-export default function Home() {
-  return (
-      <WeatherDashboard />
-  );
+export default function HomePage() {
+  return <WeatherDashboard />;
 }

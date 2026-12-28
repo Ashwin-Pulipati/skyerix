@@ -1,91 +1,76 @@
-import { WeatherData } from "@/app/api/types";
-import { format } from "date-fns";
-import { Sunrise, Sunset, Compass, Gauge } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { memo } from "react";
-
+import { Compass, Gauge, Sunrise, Sunset } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CityClock } from "@/lib/city-clock";
+import { formatWindDirection } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import type { WeatherData } from "@/types/weather";
 
 interface WeatherDetailsProps {
-  data: WeatherData;
+  readonly data: WeatherData;
 }
 
-const WeatherDetails = ({ data }: WeatherDetailsProps) => {
-    const { main, sys, wind } = data
+export function WeatherDetails({ data }: WeatherDetailsProps) {
+  const { main, sys, wind, timezone } = data;
+  const clock = new CityClock(timezone);
+  const formatSunTime = (timestamp: number) =>
+    timestamp ? clock.formatTime(timestamp) : "—";
 
-    const formatTime = (timestamp: number) => {
-        return format(new Date(timestamp * 1000), "h:mm a");
-    }
-
-    const getWindDirection = (degree: number) => {
-      const directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-      const index =
-        Math.round(((degree %= 360) < 0 ? degree + 360 : degree) / 45) % 8;
-      return directions[index];
-    };
-
-    const details = [
-      {
-        title: "Sunrise",
-        value: formatTime(sys.sunrise),
-        icon: Sunrise,
-        color: "text-orange-500",
-      },
-      {
-        title: "Sunset",
-        value: formatTime(sys.sunset),
-        icon: Sunset,
-        color: "text-blue-500",
-      },
-      {
-        title: "Wind Direction",
-        value: `${getWindDirection(wind.deg)} (${wind.deg}°)`,
-        icon: Compass,
-        color: "text-green-500",
-      },
-      {
-        title: "Pressure",
-        value: `${main.pressure} hPa`,
-        icon: Gauge,
-        color: "text-purple-500",
-      },
-    ];
+  const details = [
+    {
+      title: "Sunrise",
+      value: formatSunTime(sys.sunrise),
+      icon: Sunrise,
+      color: "text-secondary",
+    },
+    {
+      title: "Sunset",
+      value: formatSunTime(sys.sunset),
+      icon: Sunset,
+      color: "text-primary",
+    },
+    {
+      title: "Wind direction",
+      value: formatWindDirection(wind.deg),
+      icon: Compass,
+      color: "text-green",
+    },
+    {
+      title: "Pressure",
+      value: `${main.pressure} hPa`,
+      icon: Gauge,
+      color: "text-accent",
+    },
+  ];
 
   return (
-    <Card className="font-sans text-md leading-[var(--line-height)] text-foreground h-fit">
-      <CardHeader className="pb-3">
-        <CardTitle className="font-display text-xl sm:text-2xl tracking-tight">
-          Weather Details
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle className="font-display text-xl tracking-tight sm:text-2xl">
+          <h2>Weather details</h2>
         </CardTitle>
       </CardHeader>
-
-      <CardContent>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {details.map((detail) => (
+      <CardContent className="flex flex-1 flex-col gap-4">
+        <dl className="grid flex-1 gap-4 sm:grid-cols-2">
+          {details.map(({ title, value, icon: Icon, color }) => (
             <div
-              key={detail.title}
-              role="group"
-              aria-label={`${detail.title}: ${detail.value}`}
-              className="flex items-center gap-3 rounded-lg border bg-card p-4 shadow-xs"
+              key={title}
+              className="grid grid-cols-[auto_1fr] content-center items-center gap-x-3 rounded-lg border p-4"
             >
-              <detail.icon
-                className={`h-5 w-5 ${detail.color}`}
+              <Icon
+                className={cn("row-span-2 size-5", color)}
                 aria-hidden="true"
               />
-
-              <div className="min-w-0">
-                <p className="text-sm font-medium leading-none">
-                  {detail.title}
-                </p>
-                <p className="text-sm text-muted-foreground font-mono">
-                  {detail.value}
-                </p>
-              </div>
+              <dt className="text-sm font-medium">{title}</dt>
+              <dd className="font-mono text-sm text-muted-foreground">
+                {value}
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
+        <p className="text-sm text-muted-foreground">
+          Times are shown in the city&apos;s local time.
+        </p>
       </CardContent>
     </Card>
   );
 }
-
-export default memo(WeatherDetails);

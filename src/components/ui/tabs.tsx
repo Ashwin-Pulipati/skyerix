@@ -12,7 +12,7 @@ function Tabs({
     <TabsPrimitive.Root
       data-slot="tabs"
       className={cn(
-        "font-sans text-md leading-[var(--line-height)] text-foreground",
+        "font-sans text-md text-foreground",
         "flex flex-col gap-2",
         className
       )}
@@ -53,10 +53,10 @@ function TabsTrigger({
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "border border-transparent transition-[color,box-shadow,background-color]",
         "hover:text-foreground",
-        "data-[state=active]:bg-primary data-[state=active]:text-background",
-        "dark:data-[state=active]:bg-primary dark:data-[state=active]:text-background",
+        "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground",
+        "dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground",
         "data-[state=active]:shadow-sm",
-        "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring",
+        "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:border-ring",
         "disabled:pointer-events-none disabled:opacity-50",
         className
       )}
@@ -73,7 +73,7 @@ function TabsContent({
     <TabsPrimitive.Content
       data-slot="tabs-content"
       className={cn(
-        "flex-1 outline-none font-sans text-md leading-[var(--line-height)] text-foreground",
+        "flex-1 outline-none font-sans text-md text-foreground",
         className
       )}
       {...props}

@@ -1,45 +1,59 @@
-import { Coordinates } from "@/app/api/types";
-import { weatherAPI } from "@/app/api/weather";
-import { useQuery } from "@tanstack/react-query";
+"use client";
 
-
-export const WEATHER_KEYS = {
-  weather: (coords: Coordinates) => ["weather", coords] as const,
-  forecast: (coords: Coordinates) => ["forecast", coords] as const,
-  location: (coords: Coordinates) => ["location", coords] as const,
-  search: (query: string) => ["location-search", query] as const,
-} as const;
+import {
+  queryOptions,
+  skipToken,
+  useQueries,
+  useQuery,
+} from "@tanstack/react-query";
+import { MIN_QUERY_LENGTH } from "@/lib/search";
+import { weatherService } from "@/services/weather-service";
+import type { Coordinates } from "@/types/weather";
 
 export function useWeatherQuery(coordinates: Coordinates | null) {
   return useQuery({
-    queryKey: WEATHER_KEYS.weather(coordinates ?? { lat: 0, lon: 0 }),
-    queryFn: () =>
-      coordinates ? weatherAPI.getCurrentWeather(coordinates) : null,
-    enabled: !!coordinates,
+    queryKey: ["weather", coordinates],
+    queryFn: coordinates
+      ? ({ signal }) => weatherService.getCurrentWeather(coordinates, signal)
+      : skipToken,
   });
 }
+
+const forecastOptions = (coordinates: Coordinates | null) =>
+  queryOptions({
+    queryKey: ["forecast", coordinates],
+    queryFn: coordinates
+      ? ({ signal }) => weatherService.getForecast(coordinates, signal)
+      : skipToken,
+  });
 
 export function useForecastQuery(coordinates: Coordinates | null) {
-  return useQuery({
-    queryKey: WEATHER_KEYS.forecast(coordinates ?? { lat: 0, lon: 0 }),
-    queryFn: () => (coordinates ? weatherAPI.getForecast(coordinates) : null),
-    enabled: !!coordinates,
+  return useQuery(forecastOptions(coordinates));
+}
+
+export function useForecastQueries(locations: readonly Coordinates[]) {
+  return useQueries({
+    queries: locations.map(({ lat, lon }) => forecastOptions({ lat, lon })),
   });
 }
 
-export function useReverseGeoCodeQuery(coordinates: Coordinates | null) {
+export function useReverseGeocodeQuery(coordinates: Coordinates | null) {
   return useQuery({
-    queryKey: WEATHER_KEYS.location(coordinates ?? { lat: 0, lon: 0 }),
-    queryFn: () =>
-      coordinates ? weatherAPI.reverseGeoCode(coordinates) : null,
-    enabled: !!coordinates,
+    queryKey: ["reverse-geocode", coordinates],
+    queryFn: coordinates
+      ? ({ signal }) => weatherService.reverseGeocode(coordinates, signal)
+      : skipToken,
+    staleTime: Infinity,
   });
 }
 
 export function useLocationSearch(query: string) {
   return useQuery({
-    queryKey: WEATHER_KEYS.search(query),
-    queryFn: () => weatherAPI.searchLocations(query),
-    enabled: query.length >= 3,
+    queryKey: ["location-search", query],
+    queryFn:
+      query.length >= MIN_QUERY_LENGTH
+        ? ({ signal }) => weatherService.searchLocations(query, signal)
+        : skipToken,
+    staleTime: Infinity,
   });
 }

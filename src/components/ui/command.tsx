@@ -11,9 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "./button";
-
-/* Root */
+import { Button } from "@/components/ui/button";
 
 function Command({
   className,
@@ -32,34 +30,24 @@ function Command({
 }
 
 function CommandDialog({
-  title = "Search",
-  description = "Type to search.",
+  title,
+  description,
   children,
-  className,
-  showCloseButton = true,
+  shouldFilter,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
-  title?: string;
-  description?: string;
-  className?: string;
-  showCloseButton?: boolean;
+  title: string;
+  description: string;
+  shouldFilter?: boolean;
 }) {
   return (
     <Dialog {...props}>
-      <DialogHeader className="sr-only">
-        <DialogTitle id="command-title">{title}</DialogTitle>
-        <DialogDescription id="command-description">
-          {description}
-        </DialogDescription>
-      </DialogHeader>
-      
-      <DialogContent
-        className={cn("overflow-hidden p-0 pt-10", className)}
-        showCloseButton={showCloseButton}
-        aria-labelledby="command-title"
-        aria-describedby="command-description"
-      >
-        <Command className="[&_[cmdk-group-heading]]:text-muted-foreground **:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5">
+      <DialogContent className="overflow-hidden p-0 pt-10">
+        <DialogHeader className="sr-only">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <Command label={title} shouldFilter={shouldFilter}>
           {children}
         </Command>
       </DialogContent>
@@ -67,64 +55,57 @@ function CommandDialog({
   );
 }
 
-
 function CommandInput({
   className,
+  value,
+  onValueChange,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
-  const value =
-    (props as any).value ??
-    (typeof (props as any).defaultValue === "string"
-      ? (props as any).defaultValue
-      : "");
+}: Omit<
+  React.ComponentProps<typeof CommandPrimitive.Input>,
+  "value" | "onValueChange"
+> & {
+  value: string;
+  onValueChange: (value: string) => void;
+}) {
+  const inputRef = React.useRef<HTMLInputElement>(null);
 
-  const onClear = () => {
-    const onValueChange =
-      (props as any).onValueChange || (props as any).onChange;
-    if (onValueChange) onValueChange("");
+  const handleClear = () => {
+    onValueChange("");
+    inputRef.current?.focus();
   };
 
   return (
     <div
       data-slot="command-input-wrapper"
-      className={cn(
-        "relative m-2 mt-4 flex h-9 items-center gap-2 rounded-full border border-input bg-background px-3 pr-2",
-        "focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/60"
-      )}
+      className="relative m-2 mt-4 flex h-11 items-center gap-2 rounded-full border border-input bg-background px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/60"
     >
       <SearchIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
       <CommandPrimitive.Input
-        id="command-search"
-        aria-label="Search"
-        aria-autocomplete="list"
-        aria-controls="command-list"
+        ref={inputRef}
         data-slot="command-input"
         className={cn(
-          "placeholder:text-muted-foreground placeholder:font-sans flex h-10 w-full rounded-md bg-transparent py-3 pr-8 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50 caret-primary",
+          "flex h-10 w-full bg-transparent py-3 pr-8 text-base caret-primary outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
           className
         )}
+        value={value}
+        onValueChange={onValueChange}
         {...props}
       />
-
-      {value?.length > 0 && (
-        <div className="absolute right-2">
-          <Button
-            type="button"
-            variant="destructive"
-            size="icon-sm"
-            onClick={onClear}
-            aria-label="Clear search"
-            className="rounded-full bg-transparent text-destructive hover:bg-destructive hover:text-destructive-foreground"
-            title="Clear search"
-          >
-            <XCircle className="h-4 w-4 text-current" aria-hidden="true" />
-          </Button>
-        </div>
+      {value && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          onClick={handleClear}
+          aria-label="Clear search"
+          className="absolute right-2 rounded-full text-destructive hover:bg-destructive hover:text-destructive-foreground dark:hover:bg-destructive"
+        >
+          <XCircle aria-hidden="true" />
+        </Button>
       )}
     </div>
   );
 }
-
 
 function CommandList({
   className,
@@ -132,27 +113,11 @@ function CommandList({
 }: React.ComponentProps<typeof CommandPrimitive.List>) {
   return (
     <CommandPrimitive.List
-      id="command-list"
       data-slot="command-list"
       className={cn(
         "max-h-[300px] scroll-py-1 overflow-y-auto overflow-x-hidden",
         className
       )}
-      {...props}
-    />
-  );
-}
-
-function CommandEmpty({
-  className,
-  ...props
-}: React.ComponentProps<typeof CommandPrimitive.Empty>) {
-  return (
-    <CommandPrimitive.Empty
-      data-slot="command-empty"
-      role="status"
-      aria-live="polite"
-      className={cn("py-6 text-center text-sm", className)}
       {...props}
     />
   );
@@ -172,19 +137,6 @@ function CommandGroup({
         "[&_[cmdk-group-heading]]:text-muted-foreground",
         className
       )}
-      {...props}
-    />
-  );
-}
-
-function CommandSeparator({
-  className,
-  ...props
-}: React.ComponentProps<typeof CommandPrimitive.Separator>) {
-  return (
-    <CommandPrimitive.Separator
-      data-slot="command-separator"
-      className={cn("bg-border -mx-1 h-px", className)}
       {...props}
     />
   );
@@ -210,30 +162,10 @@ function CommandItem({
   );
 }
 
-function CommandShortcut({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="command-shortcut"
-      className={cn(
-        "ml-auto text-xs tracking-widest text-muted-foreground",
-        className
-      )}
-      {...props}
-    />
-  );
-}
-
 export {
-  Command,
   CommandDialog,
   CommandInput,
   CommandList,
-  CommandEmpty,
   CommandGroup,
   CommandItem,
-  CommandShortcut,
-  CommandSeparator,
 };
