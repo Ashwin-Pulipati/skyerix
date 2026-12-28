@@ -28,33 +28,39 @@ export interface WeatherData {
   sys: {
     sunrise: number;
     sunset: number;
-    country: string;
+    country?: string;
   };
   name: string;
   dt: number;
+  timezone: number;
+}
+
+export interface ForecastEntry {
+  dt: number;
+  main: WeatherData["main"];
+  weather: WeatherData["weather"];
+  wind: WeatherData["wind"];
+  pop: number;
+  sys: { pod: "d" | "n" };
 }
 
 export interface ForecastData {
-  list: Array<{
-    dt: number;
-    main: WeatherData["main"];
-    weather: WeatherData["weather"];
-    wind: WeatherData["wind"];
-    dt_txt: string;
-  }>;
+  list: ForecastEntry[];
   city: {
     name: string;
     country: string;
-    sunrise: number;
-    sunset: number;
+    timezone: number;
   };
 }
 
-export interface GeocodingResponse {
+export interface GeocodingResponse extends Coordinates {
   name: string;
-  local_names?: Record<string, string>;
-  lat: number;
-  lon: number;
   country: string;
   state?: string;
+}
+
+export interface Place {
+  name: string;
+  state?: string;
+  country?: string;
 }

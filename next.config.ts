@@ -1,13 +1,10 @@
 import type { NextConfig } from "next";
 
-type NextConfigWithEslint = NextConfig & {
-  eslint?: {
-    ignoreDuringBuilds?: boolean;
-  };
-};
-
-const nextConfig: NextConfigWithEslint = {
-  eslint: { ignoreDuringBuilds: true },
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  images: {
+    remotePatterns: [new URL("https://openweathermap.org/img/wn/**")],
+  },
 };
 
 export default nextConfig;
